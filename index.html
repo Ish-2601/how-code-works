@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" id="page">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Code Works</title>
+  <meta name="description" content="Nothing inside a computer can read. So how does it do what your code says? Start with fire, water and rock, and build your way up to a compiler.">
+  <!-- link preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How Code Works">
+  <meta property="og:description" content="Nothing inside a computer can read. So how does it do what your code says? Start with fire, water and rock, and build your way up to a compiler.">
+  <meta property="og:image" content="https://ish-2601.github.io/how-code-works/art/thumbnail.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A pixel-art volcano beside a sea at night. The words say: We live on a planet that started with fire, water and earth. Somehow, we turned it into a metal box with a compiler inside. How?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- print so the page doesn't wait for the fonts, C++ turns them on -->
+  <link rel="stylesheet" media="print" id="fonts" href="https://fonts.googleapis.com/css2?family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&family=Pixelify+Sans:wght@400..700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="art/icon.png">
+</head>
+<body>
+<a class="skip" href="#intro">Skip to the start</a>
+<p id="announcer" class="only-heard" aria-live="polite"></p>
+
+<!-- at the sides on wide screens, a bar at the top on smaller ones -->
+<div class="bar">
+<nav class="lights" id="lights" aria-label="Parts">
+  <a href="#intro" id="light-0" style="--i:0" title="Introduction" aria-label="Part 0: Introduction">0</a>
+  <a href="#planet" id="light-1" style="--i:1" title="The planet" aria-label="Part 1: The planet">1</a>
+  <a href="#switches" id="light-2" style="--i:2" title="Switches" aria-label="Part 2: Switches">2</a>
+  <a href="#adding" id="light-3" style="--i:3" title="Adding" aria-label="Part 3: Adding">3</a>
+  <a href="#machine" id="light-4" style="--i:4" title="The machine" aria-label="Part 4: The machine">4</a>
+  <a href="#programs" id="light-5" style="--i:5" title="Programs" aria-label="Part 5: Programs">5</a>
+  <a href="#compiler" id="light-6" style="--i:6" title="The first compiler" aria-label="Part 6: The first compiler">6</a>
+  <a href="#ladder" id="light-7" style="--i:7" title="Who compiled the compiler?" aria-label="Part 7: Who compiled the compiler?">7</a>
+</nav>
+<div class="settings">
+  <button type="button" class="choice" id="sound-button" data-do="page.sound" aria-pressed="false">Sound: <span id="sound-state" aria-hidden="true">off</span></button>
+  <button type="button" class="choice" id="motion-button" data-do="page.motion" aria-pressed="false">Less motion</button>
+</div>
+</div>
+
+<main>
+
+<!-- part 0: introduction -->
+<section id="intro">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>How code works</h1>
+        <p class="lede">You type some words. A metal box does what they say. But nothing inside that box can read.</p>
+        <p class="lede">So what's going on?</p>
+        <p>About 12 minutes. Anything marked Extra is optional.</p>
+      </div>
+      <span class="loop of-4" style="--of:4; --time:2.4s">
+        <img class="frame" style="--i:0" src="art/box.png" alt="A metal box: a computer" width="384" height="320">
+        <img class="frame" style="--i:1" src="art/box-2.png" alt="" width="384" height="320">
+        <img class="frame" style="--i:2" src="art/box-3.png" alt="" width="384" height="320">
+        <img class="frame" style="--i:3" src="art/box-4.png" alt="" width="384" height="320">
+      </span>
+    </div>
+
+    <div class="text">
+      <p><strong>x</strong> is a number the box remembers. It starts at 5. The code <code>x = x + 1</code> adds 1 to it.</p>
+      <p>But the box only understands 1s and 0s, so a <strong>compiler</strong> translates it first.</p>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="intro-job" aria-live="polite"></div>
+      <div class="translate">
+        <div>
+          <label for="intro-line">You write</label>
+          <input id="intro-line" data-input="intro.line" type="text" data-enter="intro.compile" maxlength="40" spellcheck="false" autocomplete="off" autocapitalize="off">
+          <button type="button" class="action" data-do="intro.compile">Compile it</button>
+        </div>
+        <!-- "idle" comes off while it's compiling -->
+        <span class="loop of-4 idle" id="intro-machine" style="--of:4; --time:0.9s; --times:1">
+          <img class="frame" style="--i:0" src="art/compiler.png" alt="The compiler, a small translating machine" width="160" height="160">
+          <img class="frame" style="--i:1" src="art/compiler-2.png" alt="" width="160" height="160">
+          <img class="frame" style="--i:2" src="art/compiler-3.png" alt="" width="160" height="160">
+          <img class="frame" style="--i:3" src="art/compiler-4.png" alt="" width="160" height="160">
+        </span>
+        <div>
+          <p class="label">The compiler makes</p>
+          <div id="intro-bits" class="result"></div>
+          <button type="button" class="action" id="intro-run" data-do="intro.run">Run it</button>
+        </div>
+        <div>
+          <p class="label">x is</p>
+          <output id="intro-x" class="big-number" aria-live="off"></output>
+        </div>
+      </div>
+    </div>
+    <details class="extra">
+      <summary>Extra: try to confuse it</summary>
+      <p>Change the line. <code>x = 7</code> works, and so does <code>x = x - 2</code>. Then type something silly.</p>
+      <ul class="goals"><li id="goal-typo">Write something the compiler doesn't know</li></ul>
+    </details>
+
+    <div class="text">
+      <p>But how can 1s and 0s <em>do</em> anything? And a compiler is a program too, so <strong>who compiled the compiler?</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- part 1: the planet -->
+<section id="planet">
+  <div class="scene of-4" style="--of:4; --time:1s">
+    <img class="frame" style="--i:0" src="art/planet.png" alt="A young planet with a volcano, an ocean and bare rock" width="1280" height="640">
+    <img class="frame" style="--i:1" src="art/planet-2.png" alt="" width="1280" height="640">
+    <img class="frame" style="--i:2" src="art/planet-3.png" alt="" width="1280" height="640">
+    <img class="frame" style="--i:3" src="art/planet-4.png" alt="" width="1280" height="640">
+    <div class="wrap">
+      <p class="scene-text">We live on a planet that started with fire, water and earth.</p>
+      <p class="scene-text">Somehow, we turned it into a metal box with a compiler inside.</p>
+      <h2>How?</h2>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p class="part-no">Part 1</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-ask.png" alt="Pebble, a small rock with a face" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-ask-2.png" alt="" width="128" height="128">
+      </span>
+      <p>I'm a rock. You're telling me I could end up in a computer?</p>
+    </div>
+    <div class="job" id="planet-job" aria-live="polite"></div>
+    <div class="workbench">
+      <div id="planet-shelf" class="shelf"></div>
+      <div id="planet-card" class="card" aria-live="polite"></div>
+    </div>
+    <details class="extra">
+      <summary>Extra: how does a rock end up in a computer?</summary>
+      <p id="planet-more">There's more hiding up there. Start with rock and water.</p>
+      <ul class="goals"><li id="goal-transistor">Make a transistor</li></ul>
+      <p>Nobody in this story was trying to make a computer. They wanted tools, jewelry, telegraphs and louder telephones.</p>
+    </details>
+
+    <div class="text" id="planet-end">
+      <p>So switches can flip switches. Today's are tiny and made from sand, and a laptop has billions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- part 2: switches -->
+<section id="switches">
+  <div class="wrap">
+    <p class="part-no">Part 2</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-think.png" alt="Pebble, thinking" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-think-2.png" alt="" width="128" height="128">
+      </span>
+      <p>A switch just turns a light on and off. What's so smart about that?</p>
+    </div>
+    <div class="text">
+      <h2>One switch is boring. Two can make a decision.</h2>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="switches-job" aria-live="polite"></div>
+      <div class="split">
+        <div>
+          <div class="choices" id="switches-wirings" role="group" aria-label="Wiring"></div>
+          <svg id="switches-circuit" viewBox="0 0 580 240" aria-hidden="true"></svg>
+          <div class="controls" id="switches-buttons"></div>
+        </div>
+        <div>
+          <table class="gate-table" id="switches-table"></table>
+          <p id="switches-note" class="note" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div class="text">
+      <p>These are called <strong>gates</strong>. Nothing in there is thinking. The rule is in the shape of the wires.</p>
+    </div>
+    <details class="extra">
+      <summary>Extra: how do gates join up?</summary>
+      <p>Put a relay where the lamp is, and one gate can flip a switch in the next one. In 1937 a student named Claude Shannon showed that switches wired this way can do logic.</p>
+    </details>
+
+  </div>
+</section>
+
+<!-- part 3: adding -->
+<section id="adding">
+  <div class="wrap">
+    <p class="part-no">Part 3</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-ask.png" alt="Pebble, asking a question" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-ask-2.png" alt="" width="128" height="128">
+      </span>
+      <p>So switches can follow a rule. Can they do math?</p>
+    </div>
+    <div class="text">
+      <h2>Trick the switches into doing math</h2>
+      <h3>Step 1: Count with 0 and 1</h3>
+      <p>Off is 0 and on is 1. Each lamp is worth a number. Add up the lit ones.</p>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="count-job" aria-live="polite"></div>
+      <div id="count-bits"></div>
+      <p id="count-note" class="note" aria-live="polite"></p>
+      <button type="button" data-do="adding.plus">Add 1</button>
+    </div>
+    <details class="extra">
+      <summary>Extra: why 8, 4, 2 and 1?</summary>
+      <p>Each lamp is worth double the one to its right. On paper, each column is worth ten times the one to its right (1, 10, 100), because there are ten digits. A lamp only has two, off and on, so each one is worth two times as much. This way, every number from 0 to 15 has exactly one way to be shown.</p>
+    </details>
+
+    <div class="text">
+      <h3>Step 2: Add A and B</h3>
+      <p>Switches A and B can each be 0 or 1, so add them. The answer is 0, 1 or 2. That takes two lamps: one worth 2, and one worth 1.</p>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="match-job" aria-live="polite"></div>
+      <table class="match-table answers-first" id="match-whole">
+        <thead>
+          <tr><th></th><th colspan="3">The answer</th><th class="gap"></th><th class="gate" colspan="3">The gates from part 2</th></tr>
+          <tr><th>A + B</th><th>=</th><th>Lamp<small>worth 2</small></th><th>Lamp<small>worth 1</small></th><th class="gap"></th>
+            <th class="gate">AND<small>both on</small></th><th class="gate">OR<small>at least one</small></th><th class="gate">XOR<small>exactly one</small></th></tr>
+        </thead>
+        <tbody id="match-table"></tbody>
+      </table>
+      <div class="choices" id="gate-choices" role="group" aria-label="Gate"></div>
+    </div>
+
+    <div class="text">
+      <h3>Step 3: Add bigger numbers</h3>
+      <p>Line up four columns, with your AND and XOR in each one. This is an <strong>adder</strong>.</p>
+      <p id="adder-locked" class="locked">Finish step 2 first, and this will appear.</p>
+    </div>
+
+    <div id="adder-step" hidden>
+      <div class="stage">
+        <div class="job" id="adder-job" aria-live="polite"></div>
+        <div id="adding-adder"></div>
+      </div>
+      <details class="extra">
+        <summary>Extra: what's inside one column?</summary>
+        <p>A column can have three things to add: its two lamps, and a carry. Your two gates can only add two things, so they do it twice.</p>
+        <svg class="inside" viewBox="-40 0 480 300" role="img" aria-label="The top and bottom lamps go into the first AND and XOR. The XOR's answer and the carry coming in go into a second AND and XOR. The second XOR lights the answer lamp. Both ANDs go into an OR, which sends the carry to the next column.">
+          <path class="thread" d="M215 40V72M265 40V72M274 112V130H215V162M428 146H292V162M274 202V262M172 92H92V117M172 182H92V157M62 137H-30M-22 129L-30 137L-22 145M284 154L292 162L300 154"/>
+          <circle class="part" cx="215" cy="26" r="15"/><circle class="part" cx="265" cy="26" r="15"/><circle class="part" cx="274" cy="278" r="15"/>
+          <rect class="part" x="172" y="72" width="136" height="40" rx="5"/><rect class="part" x="172" y="162" width="136" height="40" rx="5"/><rect class="part" x="62" y="117" width="60" height="40" rx="5"/>
+          <path class="thread" d="M240 72V112M240 162V202"/>
+          <g text-anchor="middle" class="svg-strong"><text x="206" y="98">AND</text><text x="274" y="98">XOR</text><text x="206" y="188">AND</text><text x="274" y="188">XOR</text><text x="92" y="143">OR</text></g>
+          <g class="svg-small"><text x="290" y="32">the two lamps</text><text x="340" y="136">carry in</text><text x="298" y="284">the answer</text><text x="-36" y="122">carry out</text></g>
+        </svg>
+      </details>
+      <details class="extra">
+        <summary>Extra: add 6 + 7</summary>
+        <ul class="goals"><li id="goal-sum">Use the adder above</li></ul>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- part 4: the machine -->
+<section id="machine">
+  <div class="wrap">
+    <p class="part-no">Part 4</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-think.png" alt="Pebble, thinking" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-think-2.png" alt="" width="128" height="128">
+      </span>
+      <p>So it can add. But how do you tell it <em>what</em> to add?</p>
+    </div>
+    <div class="text">
+      <h2>With more switches</h2>
+      <p>Give your adder a number to remember, <strong>x</strong>, and some switches to tell it what to do.</p>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="machine-job" aria-live="polite"></div>
+      <div class="machine">
+        <div class="board" id="machine-board" role="group" aria-label="The switches and the adder"></div>
+        <div class="board-side">
+          <p class="label">These switches mean</p>
+          <code id="machine-words" aria-live="polite"></code>
+          <button type="button" class="action" id="machine-save" data-do="machine.save">Save to x</button>
+          <p class="x-now">x is <output id="machine-x" aria-live="off"></output></p>
+        </div>
+      </div>
+    </div>
+    <div class="text">
+      <p>So the 1s and 0s are <strong>switch positions.</strong> The machine doesn't read them. They steer the electricity.</p>
+    </div>
+    <details class="extra">
+      <summary>Extra: how does FLIP take away?</summary>
+      <p>Four lamps count to 15, then start again at 0, like a clock. On a real clock, going back 1 hour lands in the same place as going forward 11. Here, going back 1 is the same as going forward 15.</p>
+      <p>To turn 1 into 15, FLIP swaps every 0 and 1 (<code>0001</code> becomes <code>1110</code>, which is 14), then adds one more. So the adder is still only adding.</p>
+    </details>
+    <details class="extra">
+      <summary>Extra: how does it remember x?</summary>
+      <p>With gates wired in a loop. The answer goes back in at the start, so they hold on to a 1 or a 0 until you save a new one. Real computers press Save by themselves, billions of times a second.</p>
+    </details>
+  </div>
+</section>
+
+<!-- part 5: programs -->
+<section id="programs">
+  <div class="wrap">
+    <p class="part-no">Part 5</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-think.png" alt="Pebble, thinking" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-think-2.png" alt="" width="128" height="128">
+      </span>
+      <p>Do I have to set every switch by hand, every time?</p>
+    </div>
+    <div class="text">
+      <h2>Write it down and let it run</h2>
+      <p>No! Put the settings in a list, and the machine does one row after another. That's a <strong>program</strong>.</p>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="programs-job" aria-live="polite"></div>
+      <div class="runner">
+        <div class="listing" id="programs-rows" role="group" aria-label="The program"></div>
+        <div>
+          <div class="x-box">
+            <span>x</span><span id="programs-x"></span>
+          </div>
+          <div class="screen" id="programs-screen" role="img" aria-label="The program's screen"></div>
+          <div class="controls">
+            <button type="button" class="action steady" id="programs-run" data-do="programs.run">Run</button>
+            <span class="controls unseen" id="programs-more">
+              <button type="button" data-do="programs.step">Step</button>
+              <button type="button" data-do="programs.reset">Start over</button>
+            </span>
+          </div>
+          <p class="status" id="programs-status"></p>
+        </div>
+      </div>
+    </div>
+    <details class="extra">
+      <summary>Extra: two challenges</summary>
+      <p>Finish the three steps first. Then change the switches until you've done both.</p>
+      <ul class="goals">
+        <li id="goal-climb">Make the stairs go up instead of down</li>
+        <li id="goal-forever">Make a program that never stops</li>
+      </ul>
+      <p>Stuck? In part 4, FLIP turned the + into a&nbsp;-.</p>
+      <p><button type="button" data-do="programs.restore">Put the first program back</button></p>
+    </details>
+    <details class="extra">
+      <summary>Extra: a shorter way to write it (hex)</summary>
+      <p>Eight 1s and 0s are slow to write and easy to get wrong. So people write each group of four as <strong>one digit</strong>. Click some switches.</p>
+      <div id="hex-toy" class="hex-toy"></div>
+      <p>Four switches can be set 16 ways, but there are only 10 digits. So after 9 come letters: A is 10, B is 11, up to F for 15. This is called <strong>hex</strong>.</p>
+      <p><button type="button" id="hex-show" data-do="programs.hexshow">Show hex in the program above</button></p>
+      <div class="hexchart">
+        <p><code>0000</code> <b>0</b></p><p><code>0001</code> <b>1</b></p><p><code>0010</code> <b>2</b></p><p><code>0011</code> <b>3</b></p>
+        <p><code>0100</code> <b>4</b></p><p><code>0101</code> <b>5</b></p><p><code>0110</code> <b>6</b></p><p><code>0111</code> <b>7</b></p>
+        <p><code>1000</code> <b>8</b></p><p><code>1001</code> <b>9</b></p><p><code>1010</code> <b>A</b></p><p><code>1011</code> <b>B</b></p>
+        <p><code>1100</code> <b>C</b></p><p><code>1101</code> <b>D</b></p><p><code>1110</code> <b>E</b></p><p><code>1111</code> <b>F</b></p>
+      </div>
+    </details>
+    <details class="extra">
+      <summary>Extra: can you tell if a program will ever stop?</summary>
+      <p>For this little machine, yes. <code>x</code> has 16 possible values and there are 4 rows, so there are only 64 situations it can be in. If it lands in the same one twice, it'll loop forever.</p>
+      <p>Real computers have far too many situations to check like that. Work Alan Turing did in 1936 led to something even stranger: no program can answer this question correctly for every program.</p>
+    </details>
+  </div>
+</section>
+
+<!-- part 6: the first compiler -->
+<section id="compiler">
+  <div class="wrap">
+    <p class="part-no">Part 6</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-tired.png" alt="Pebble, looking tired" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-tired-2.png" alt="" width="128" height="128">
+      </span>
+      <p>I can't write 1s and 0s all day. Can't the machine translate for me? Oh wait. It can't read.</p>
+    </div>
+    <div class="text">
+      <h2>It doesn't have to read</h2>
+      <p>Inside a computer, every letter and sign is stored as a number. Type your name.</p>
+    </div>
+
+    <div class="stage">
+      <label for="letters-in">Your name</label>
+      <input id="letters-in" data-input="compiler.letters" data-pick-all type="text" value="hi" maxlength="14" spellcheck="false" autocomplete="off">
+      <div id="letters-out" class="letters"></div>
+    </div>
+
+    <div class="text">
+      <p>So the machine can't read a <code>+</code>, but it can find its number.</p>
+      <h3>Build a compiler</h3>
+    </div>
+
+    <div class="stage">
+      <div class="job" id="build-job" aria-live="polite"></div>
+      <div id="build-view"></div>
+      <ul id="build-many" class="many"></ul>
+    </div>
+    <div class="text" id="build-real" hidden>
+      <p>That's a real compiler, just a tiny one. It finds some numbers and writes down others.</p>
+    </div>
+    <details class="extra wide">
+      <summary>Extra: do it by hand, like people used to</summary>
+      <p>Before compilers, people did this all day with a chart. Set the switches for this line.</p>
+      <code id="byhand-line" class="big-code"></code>
+      <div id="byhand-bits" class="byhand"></div>
+      <button type="button" class="action" id="byhand-check" data-do="compiler.check">Check it</button>
+      <p id="byhand-note" class="note" aria-live="polite"></p>
+      <ul class="goals"><li id="goal-byhand">Translate three lines</li></ul>
+    </details>
+    <details class="extra">
+      <summary>Extra: the shortcut for digits</summary>
+      <p>0 is stored as 48, 1 as 49, 2 as 50 and so on. So for a digit, the machine takes away 48, and what's left is the number. 49 - 48 = 1.</p>
+    </details>
+    <details class="extra">
+      <summary>Extra: could your little machine run this compiler?</summary>
+      <p>Not quite. Its x stops at 15, and + is 43. It can't look at letters either. A bigger machine, made from the same kinds of switches, could.</p>
+    </details>
+    <details class="extra" id="build-hex-extra" hidden>
+      <summary>Extra: your 40 lines in hex</summary>
+      <p>Hex is the short way from part 5: one digit for every four 1s and 0s. Some early programmers filled whole pages with it.</p>
+      <code id="build-hex" class="hexwall"></code>
+    </details>
+  </div>
+</section>
+
+<!-- part 7: who compiled the compiler? -->
+<section id="ladder">
+  <div class="wrap">
+    <p class="part-no">Part 7</p>
+    <div class="ask">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-ask.png" alt="Pebble, asking a question" width="128" height="128">
+        <img class="eyes-shut" src="art/pebble-ask-2.png" alt="" width="128" height="128">
+      </span>
+      <p>Hang on. A compiler is a program too. So who compiled the compiler?</p>
+    </div>
+    <div class="text">
+      <h2>Keep asking</h2>
+    </div>
+
+    <div class="stage">
+      <ol id="ladder-rungs" class="rungs">
+        <li id="rung-0" style="--i:0" aria-live="polite"></li>
+        <li id="rung-1" style="--i:1" aria-live="polite"></li>
+        <li id="rung-2" style="--i:2" aria-live="polite"></li>
+        <li id="rung-3" style="--i:3" aria-live="polite"></li>
+      </ol>
+      <p id="ladder-answer" class="answer unseen">So who compiled the first one? <strong>A person, by hand.</strong> Then each tool helped build the next. There's one last button to press, just below.</p>
+    </div>
+    <details class="extra">
+      <summary>Extra: a compiler that compiles itself</summary>
+      <p>Write a compiler in the same language it translates. Use an older tool to run it the first time. After that, it can translate itself. Tim Hart and Mike Levin did this in 1962, with a language called Lisp.</p>
+    </details>
+    <details class="extra">
+      <summary>Extra: how this page really gets into your browser</summary>
+      <p>Clang turned the C++ into WebAssembly, which is 1s and 0s for a pretend computer. Your browser then turned those into 1s and 0s for your real one.</p>
+    </details>
+  </div>
+</section>
+
+<!-- the ending -->
+<section id="ending">
+  <div class="wrap">
+    <div class="text">
+      <h2>One more time</h2>
+      <p>Here's the line from the start. This time you know what's inside.</p>
+    </div>
+
+    <div class="stage finale" id="finale-stage">
+      <div class="finale-top">
+        <code>x = x + 1</code>
+        <button type="button" class="action" data-do="ladder.finale">Run it</button>
+        <p class="x-now">x is <output id="finale-x" aria-live="off">5</output></p>
+      </div>
+      <div id="finale-layers" class="circuit"></div>
+    </div>
+
+    <div class="ending">
+      <span class="loop">
+        <img class="eyes-open" src="art/pebble-wow.png" alt="Pebble, amazed" width="192" height="192">
+        <img class="eyes-shut" src="art/pebble-wow-2.png" alt="" width="192" height="192">
+      </span>
+      <div class="text">
+        <h2>So, how does code work?</h2>
+        <p>Your words become numbers. The numbers set switches. The switches steer electricity. Nothing in the box can read. It never had to.</p>
+        <p><strong>The meaning was never in the box. It's in the people who built each piece, one tool at a time, starting with a rock.</strong></p>
+      </div>
+    </div>
+    <div class="finish">
+      <div id="finale-lights" class="eight"></div>
+      <p id="finale-last" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- your turn: a bonus -->
+<section id="your-turn">
+  <div class="wrap">
+    <div class="text">
+      <h2>Your turn</h2>
+      <p>The lesson is over, so this is a bonus. It's your machine from part 5, with a compiler in front. Pick a program, change it, and run it.</p>
+    </div>
+      <div class="stage">
+        <div class="controls">
+          <button type="button" class="choice" id="example-0" aria-pressed="false" data-do="editor.example" data-n="0">Stairs</button>
+          <button type="button" class="choice" id="example-1" aria-pressed="false" data-do="editor.example" data-n="1">Zigzag</button>
+          <button type="button" class="choice" id="example-2" aria-pressed="false" data-do="editor.example" data-n="2">Half a mountain</button>
+          <button type="button" class="choice" id="example-3" aria-pressed="false" data-do="editor.example" data-n="3">A typo</button>
+        </div>
+        <div class="write">
+          <div>
+            <div class="editor">
+              <div id="editor-gutter" aria-hidden="true"></div>
+              <textarea id="editor-code" data-input="editor.code" rows="8" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Your code" aria-describedby="editor-note"></textarea>
+              <ol id="editor-words" aria-label="What each line means"></ol>
+            </div>
+            <p id="editor-note" class="note" aria-live="polite"></p>
+            <p>This is real C++. A <code>;</code> marks the end of a line, like a period. <code>!=</code> means "isn't".</p>
+          </div>
+          <div>
+            <div class="x-box">
+              <span>x</span><span id="editor-x"></span>
+            </div>
+            <div class="screen" id="editor-screen" role="img" aria-label="Your program's screen"></div>
+            <div class="controls">
+              <button type="button" class="action steady" id="editor-run" data-do="editor.run">Run</button>
+              <button type="button" data-do="editor.step">Step</button>
+              <button type="button" data-do="editor.reset">Start over</button>
+            </div>
+            <p class="status" id="editor-status"></p>
+            <p class="verdict" id="editor-mountain" aria-live="polite"></p>
+          </div>
+        </div>
+        <ul class="goals"><li id="goal-mountain">Challenge: draw a mountain, up and then back down</li></ul>
+        <div class="under">
+          <div>
+            <p class="label">The next line, on its way down</p>
+            <ol id="editor-layers" class="layers"></ol>
+          </div>
+          <div>
+            <p class="label">The compiled program</p>
+            <div class="listing" id="editor-rows" role="group" aria-label="The compiled program"></div>
+          </div>
+        </div>
+        <details>
+          <summary>Everything this compiler understands</summary>
+          <pre>int x = 9;      x = 9;
+x = x + 2;      x += 2;
+x = x - 2;      x -= 2;
+show(x);
+do {
+} while (x != 0);</pre>
+        </details>
+      </div>
+    <details class="extra">
+      <summary>Extra: where this machine is simpler than a real one</summary>
+      <ul>
+        <li>Ours remembers one number, up to 15. Real ones remember billions, and the numbers can be huge.</li>
+        <li>You didn't build the part that remembers x. It's gates wired in a loop, so they hold on to a 1 or a 0.</li>
+        <li>Here, every instruction switch is wired to its own gate. Real processors pack instructions into codes, and extra gates unpack them.</li>
+        <li>Our program has its own list. Real programs sit in memory with everything else.</li>
+        <li>You pressed Save by hand. Real processors do it by themselves, billions of times a second.</li>
+        <li>Real compilers understand much more complicated code, and rearrange it to run faster.</li>
+        <li>Not every language is compiled first. Some are carried out step by step by a program called an interpreter.</li>
+      </ul>
+    </details>
+    <div class="text">
+      <p>Want more? Read <cite>Code</cite> by Charles Petzold, or build a whole computer yourself with <a href="https://www.nand2tetris.org/">Nand to Tetris</a>.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><strong>How Code Works</strong>, an idea by Ishaan.</p>
+    <p>Fonts: <a href="https://www.recursive.design/">Recursive</a> by Arrow Type and <a href="https://fonts.google.com/specimen/Pixelify+Sans">Pixelify Sans</a> by Stefie Justprince. Both are free to use under the <a href="https://openfontlicense.org/">SIL Open Font License</a>.</p>
+    <p>Sounds: <a href="https://opengameart.org/content/single-key-press-sounds">key presses</a> by eklee and qubodup, trimmed (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), a switch from <a href="https://bigsoundbank.com/industrial-switch-2-s3062.html">BigSoundBank</a> and a marimba from <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2</a>.</p>
+    <p id="start-over"><button type="button" class="link" data-do="page.startagain">Start over</button> and turn off every light.</p>
+    <p id="start-over-sure" class="controls" hidden>Turn off every light? <button type="button" data-do="page.keep">No, keep them</button> <button type="button" data-do="page.reallystart">Yes, start over</button></p>
+  </div>
+</footer>
+
+<noscript><p class="wrap">This page needs JavaScript turned on, because that's what starts it.</p></noscript>
+<script src="site.js"></script>
+</body>
+</html>
